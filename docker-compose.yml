@@ -1,0 +1,38 @@
+services:
+  azurite-blob:
+    image: mcr.microsoft.com/azure-storage/azurite:latest
+    container_name: azurite-blob
+    command: azurite-blob --blobHost 0.0.0.0 --blobPort 10000 --location /data --disableTelemetry
+    ports:
+      - "127.0.0.1:10000:10000"
+    volumes:
+      - azurite_data:/data
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD-SHELL", "nc -z 127.0.0.1 10000 || exit 1"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  cosmos-emulator:
+    image: mcr.microsoft.com/cosmosdb/linux/azure-cosmos-emulator:vnext-latest
+    container_name: cosmos-emulator
+    command: --protocol http --data-path /data
+    ports:
+      - "127.0.0.1:8081:8081"
+      - "127.0.0.1:8080:8080"
+      - "127.0.0.1:1235:1234"
+    volumes:
+      - cosmos_data:/data
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD-SHELL", "curl -sf http://127.0.0.1:8081/_explorer/emulator.pem || exit 1"]
+      interval: 15s
+      timeout: 5s
+      retries: 10
+
+volumes:
+  azurite_data:
+    name: azurite_data
+  cosmos_data:
+    name: cosmos_data

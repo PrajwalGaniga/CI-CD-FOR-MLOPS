@@ -1,0 +1,15 @@
+# Python & Jupyter
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.ipynb_checkpoints/
+.venv/
+venv/
+
+# Secrets & local env
+.env
+
+# Large raw datasets & generated local Medallion artifacts
+dataset/
+medallion/
+*.zip
